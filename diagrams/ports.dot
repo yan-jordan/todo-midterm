@@ -1,0 +1,13 @@
+digraph ports {
+node [shape=record]
+U [label="{«interface» UserRepository|nextId(): int|findByName(String): Optional‹User›|save(User): void}"]
+B [label="{«interface» BoardRepository|nextId(): int|find(int): Optional‹Board›|forOwner(int): List‹Board›|save(Board): void|remove(int): void}"]
+T [label="{«interface» TaskRepository|nextId(): int|find(int): Optional‹Task›|forBoard(int): List‹Task›|save(Task): void|remove(int): void}"]
+AccountService -> U
+BoardService -> {B T}
+TaskService -> T
+edge [style=dashed dir=back arrowtail=empty]
+U -> MemoryUsers
+B -> MemoryBoards
+T -> MemoryTasks
+}

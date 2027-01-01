@@ -1,0 +1,17 @@
+digraph components {
+node [shape=component]
+entry [label="todo.Main\ncomposition root"]
+cli [label="todo.cli\nCli"]
+services [label="todo.service\nAccountService • BoardService • TaskService"]
+ports [label="todo.port\nUserRepository • BoardRepository • TaskRepository"]
+data [label="todo.memory\nMemoryUsers • MemoryBoards • MemoryTasks"]
+model [label="todo.model\nUser • Board • Task • Item\nPriority • PasswordHash"]
+edge [style=dashed]
+entry -> {cli services data}
+cli -> {services model}
+services -> {ports model}
+ports -> model
+data -> ports [arrowhead=empty]
+data -> model
+cli -> ports [label="StorageException"]
+}

@@ -1,0 +1,12 @@
+digraph objects {
+node [shape=record]
+u [label="{a : User|id = 1|username = A}"]
+b [label="{x : Board|id = 1|ownerId = 1|name = X}"]
+c [label="{y : Board|id = 2|ownerId = 1|name = Y}"]
+t [label="{t1 : Task|id = 1, boardId = 1|title = Read|priority = HIGH|due = 2028-02-29|done = false}"]
+v [label="{t2 : Task|id = 2, boardId = 2|title = Read|priority = LOW|due = null|done = true}"]
+edge [dir=none]
+u -> {b c}
+b -> t
+c -> v
+}
