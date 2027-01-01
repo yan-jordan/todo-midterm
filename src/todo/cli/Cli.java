@@ -1,14 +1,20 @@
 package todo.cli;
 
 import todo.model.*;
-import todo.service.Todo;
+import todo.service.*;
 import java.util.*;
 
 public final class Cli {
-    private final Todo app;
+    private final AccountService account;
+    private final BoardService boards;
+    private final TaskService tasks;
     private final Scanner in = new Scanner(System.in);
 
-    public Cli(Todo app) { this.app = app; }
+    public Cli(AccountService account, BoardService boards, TaskService tasks) {
+        this.account = account;
+        this.boards = boards;
+        this.tasks = tasks;
+    }
 
     private String read(String prompt) {
         System.out.print(prompt + " > ");
@@ -16,7 +22,11 @@ public final class Cli {
     }
 
     private String password() {
-        return System.console() == null ? read("رمز") : new String(System.console().readPassword("رمز > "));
+        if (System.console() == null) return read("رمز");
+        char[] input = System.console().readPassword("رمز > ");
+        if (input == null) throw new NoSuchElementException();
+        try { return new String(input); }
+        finally { Arrays.fill(input, (char) 0); }
     }
 
     private int id(String kind) {
@@ -29,54 +39,56 @@ public final class Cli {
     }
 
     private void execute(String cmd) {
-        if (!Set.of("1","2","0").contains(cmd)) app.owner();
+        if (!Set.of("1","2","0").contains(cmd)) account.owner();
         switch (cmd) {
-            case "1" -> app.register(read("نام کاربری"), password());
-            case "2" -> app.login(read("نام کاربری"), password());
-            case "3" -> app.logout();
-            case "4" -> System.out.println("شناسه فهرست " + app.create(read("نام فهرست")).id());
+            case "1" -> account.register(read("نام کاربری"), password());
+            case "2" -> account.login(read("نام کاربری"), password());
+            case "3" -> account.logout();
+            case "4" -> System.out.println("شناسه فهرست " + boards.create(read("نام فهرست")).id());
             case "5" -> {
-                var lists = app.lists();
+                var lists = boards.lists();
                 if (lists.isEmpty()) System.out.println("فهرستی ندارید");
                 lists.forEach((b, n) -> System.out.printf("#%d | %s | باقی‌مانده %d%n", b.id(), b.name(), n));
                 return;
             }
-            case "6" -> app.drop(id("فهرست"));
+            case "6" -> boards.drop(id("فهرست"));
             case "7", "9" -> {
                 boolean adding = cmd.equals("7");
                 int key = id(adding ? "فهرست" : "کار");
-                if (!adding) show(app.task(key));
+                if (adding) boards.board(key);
+                else show(tasks.editable(key));
                 String title = read("عنوان");
                 String level = read("اولویت کم، متوسط یا زیاد").strip();
                 String due = read("مهلت YYYY-MM-DD یا - برای حذف مهلت").strip();
-                if (adding) show(app.add(key, title, level, due));
-                else app.edit(key, title, level, due);
+                if (adding) show(tasks.add(key, title, level, due));
+                else tasks.edit(key, title, level, due);
             }
             case "8" -> {
-                var tasks = app.items(id("فهرست"));
-                if (tasks.isEmpty()) System.out.println("فهرست خالی است");
-                tasks.forEach(this::show);
+                var rows = tasks.items(id("فهرست"));
+                if (rows.isEmpty()) System.out.println("فهرست خالی است");
+                rows.forEach(this::show);
                 return;
             }
             case "10" -> {
                 int key = id("کار");
+                show(tasks.task(key));
                 boolean done = switch (read("۱ انجام‌شده / ۰ انجام‌نشده").strip()) {
                     case "1","۱" -> true;
                     case "0","۰" -> false;
                     default -> throw new IllegalArgumentException("وضعیت نامعتبر است");
                 };
-                app.status(key, done);
+                tasks.status(key, done);
             }
             case "11" -> {
                 int key = id("کار");
-                show(app.task(key));
+                show(tasks.task(key));
                 String answer = read("حذف شود؟ بله/y").strip();
                 boolean yes = answer.equals("بله") || answer.equalsIgnoreCase("y");
-                app.delete(key, yes);
+                tasks.delete(key, yes);
                 if (!yes) { System.out.println("حذف لغو شد"); return; }
             }
             case "12" -> {
-                var late = app.overdue();
+                var late = tasks.overdue();
                 if (late.isEmpty()) System.out.println("کار عقب‌افتاده ندارید");
                 late.forEach(i -> { System.out.print(i.boardName() + " | "); show(i.task()); });
                 return;
@@ -97,6 +109,8 @@ public final class Cli {
                 String cmd = read("انتخاب").strip();
                 if (cmd.equals("0") || cmd.equals("۰")) return;
                 execute(Integer.toString(Integer.parseInt(cmd)));
+            } catch (todo.port.StorageException e) {
+                System.out.println("خطای دسترسی به داده‌ها");
             } catch (NumberFormatException e) {
                 System.out.println("عدد معتبر وارد کنید");
             } catch (IllegalArgumentException e) {
