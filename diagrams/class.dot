@@ -1,0 +1,17 @@
+digraph classes {
+node [shape=plain]
+Main [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#497492" BGCOLOR="#eff7fa"><TR><TD>Main</TD></TR><TR><TD>+ main(String[]): void</TD></TR></TABLE>>]
+Cli [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#497492" BGCOLOR="#eff7fa"><TR><TD>Cli</TD></TR><TR><TD>- in: Scanner</TD></TR><TR><TD>+ run(): void</TD></TR><TR><TD>- execute(String): void</TD></TR><TR><TD>- show(Task): void</TD></TR></TABLE>>]
+AccountService [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#497492" BGCOLOR="#eff7fa"><TR><TD>AccountService</TD></TR><TR><TD>- users: UserRepository</TD></TR><TR><TD>- current: User [0..1]</TD></TR><TR><TD>+ register(String, String): void</TD></TR><TR><TD>+ login(String, String): void</TD></TR><TR><TD>+ logout(): void</TD></TR><TR><TD>+ owner(): int</TD></TR></TABLE>>]
+BoardService [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#497492" BGCOLOR="#eff7fa"><TR><TD>BoardService</TD></TR><TR><TD>- account: AccountService</TD></TR><TR><TD>- boards: BoardRepository</TD></TR><TR><TD>- tasks: TaskRepository</TD></TR><TR><TD>+ board(int): Board</TD></TR><TR><TD>~ mine(): Stream‹Board›</TD></TR><TR><TD>+ create(String): Board</TD></TR><TR><TD>+ lists(): Map‹Board, Long›</TD></TR><TR><TD>+ drop(int): void</TD></TR></TABLE>>]
+TaskService [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#497492" BGCOLOR="#eff7fa"><TR><TD>TaskService</TD></TR><TR><TD>- account: AccountService</TD></TR><TR><TD>- boards: BoardService</TD></TR><TR><TD>- tasks: TaskRepository</TD></TR><TR><TD>- clock: Clock</TD></TR><TR><TD>+ add(int, String, String, String): Task</TD></TR><TR><TD>+ items(int): List‹Task›</TD></TR><TR><TD>+ task(int): Task</TD></TR><TR><TD>+ editable(int): Task</TD></TR><TR><TD>+ edit(int, String, String, String): void</TD></TR><TR><TD>+ status(int, boolean): void</TD></TR><TR><TD>+ delete(int, boolean): void</TD></TR><TR><TD>+ overdue(): List‹Item›</TD></TR></TABLE>>]
+Rules [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#497492" BGCOLOR="#eff7fa"><TR><TD>Rules</TD></TR><TR><TD>~ text(String, int): String</TD></TR><TR><TD>~ missing(): IllegalArgumentException</TD></TR></TABLE>>]
+Item [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#497492" BGCOLOR="#eff7fa"><TR><TD>«record» Item</TD></TR><TR><TD>boardName: String</TD></TR><TR><TD>task: Task</TD></TR></TABLE>>]
+Main -> Cli [style=dashed label="creates"]
+Cli -> {AccountService BoardService TaskService}
+{rank=same; AccountService BoardService TaskService}
+TaskService -> {AccountService BoardService}
+BoardService -> AccountService
+{BoardService TaskService} -> Rules [style=dashed]
+TaskService -> Item [style=dashed]
+}

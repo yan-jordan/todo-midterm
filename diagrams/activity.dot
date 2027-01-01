@@ -1,0 +1,30 @@
+digraph activity {
+node [shape=box style="rounded,filled"]
+start [shape=circle width=.2 fixedsize=true label="" fillcolor="#163450"]
+end [shape=doublecircle width=.2 fixedsize=true label="" fillcolor="#163450"]
+a [label="Read task ID"]
+b [shape=diamond label="Signed in?"]
+c [shape=diamond label="Task and board owned?"]
+d [shape=diamond label="Pending?"]
+e [label="Read title, priority and deadline"]
+f [shape=diamond label="All valid?"]
+g [label="Build immutable replacement"]
+h [label="TaskRepository.save • once"]
+x [label="Request login"]
+y [label="Report missing"]
+z [label="Reject completed task"]
+v [label="Explain invalid input"]
+reject [label="Keep stored data unchanged"]
+start -> b
+b -> a [label=" yes"]
+a -> c
+c -> d -> e [label=" yes"]
+e -> f
+f -> g [label=" yes"]
+g -> h -> end
+b -> x [label=" no"]
+c -> y [label=" no"]
+d -> z [label=" no"]
+f -> v [label=" no"]
+{x y z v} -> reject -> end
+}
