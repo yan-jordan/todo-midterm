@@ -53,8 +53,14 @@ public final class TaskService {
         return t;
     }
 
-    public void edit(int id, String title, String level, String date) {
+    public Task editable(int id) {
         Task t = task(id);
+        t.requireEditable();
+        return t;
+    }
+
+    public void edit(int id, String title, String level, String date) {
+        Task t = editable(id);
         Task changed = t.edit(text(title, 80), Priority.parse(level), deadline(date));
         tasks.save(changed);
     }

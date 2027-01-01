@@ -22,7 +22,7 @@ public final class BoardService {
         return boards.forOwner(id).stream();
     }
 
-    Board board(int id) {
+    public Board board(int id) {
         int ownerId = account.owner();
         return boards.find(id).filter(b -> b.ownerId() == ownerId).orElseThrow(Rules::missing);
     }

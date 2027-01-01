@@ -22,7 +22,11 @@ public final class Cli {
     }
 
     private String password() {
-        return System.console() == null ? read("رمز") : new String(System.console().readPassword("رمز > "));
+        if (System.console() == null) return read("رمز");
+        char[] input = System.console().readPassword("رمز > ");
+        if (input == null) throw new NoSuchElementException();
+        try { return new String(input); }
+        finally { Arrays.fill(input, (char) 0); }
     }
 
     private int id(String kind) {
@@ -51,7 +55,8 @@ public final class Cli {
             case "7", "9" -> {
                 boolean adding = cmd.equals("7");
                 int key = id(adding ? "فهرست" : "کار");
-                if (!adding) show(tasks.task(key));
+                if (adding) boards.board(key);
+                else show(tasks.editable(key));
                 String title = read("عنوان");
                 String level = read("اولویت کم، متوسط یا زیاد").strip();
                 String due = read("مهلت YYYY-MM-DD یا - برای حذف مهلت").strip();
@@ -66,6 +71,7 @@ public final class Cli {
             }
             case "10" -> {
                 int key = id("کار");
+                show(tasks.task(key));
                 boolean done = switch (read("۱ انجام‌شده / ۰ انجام‌نشده").strip()) {
                     case "1","۱" -> true;
                     case "0","۰" -> false;
