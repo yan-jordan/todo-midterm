@@ -1,0 +1,12 @@
+digraph domain {
+node [shape=record]
+User [label="{User|id: int|username: String|password: PasswordHash}"]
+Board [label="{Board|id: int|ownerId: int|name: String}"]
+Task [label="{Task|id: int|boardId: int|title: String|priority: Priority|due: LocalDate [0..1]|done: boolean|requireEditable(): void|edit(title, priority, due): Task|status(done): Task}"]
+PasswordHash [label="{«value» PasswordHash|salt: String|digest: String|create(raw): PasswordHash|matches(raw): boolean}"]
+Priority [label="{«enum» Priority|LOW / MEDIUM / HIGH}"]
+User -> Board [dir=both arrowtail=diamond arrowhead=none taillabel="1" headlabel="0..*" label=" owns"]
+Board -> Task [dir=both arrowtail=diamond arrowhead=none taillabel="1" headlabel="0..*" label=" contains"]
+User -> PasswordHash [arrowhead=diamond label=" 1" dir=back arrowtail=diamond]
+Task -> Priority [style=dashed]
+}

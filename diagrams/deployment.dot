@@ -1,0 +1,15 @@
+digraph deployment {
+subgraph cluster_host {
+label="«device» Personal computer"
+style=rounded
+terminal [shape=box3d label="Terminal • UTF-8\nstdin / stdout"]
+subgraph cluster_jvm {
+labelloc=b
+label="«execution environment» JVM 17+"
+app [shape=note label="«artifact» out/todo/*.class\nMain → Cli → Services"]
+heap [shape=box3d label="Heap • LinkedHashMap\nUsers / Boards / Tasks"]
+app -> heap [label=" repository calls" dir=both]
+}
+terminal -> app [dir=both label=" console I/O"]
+}
+}
